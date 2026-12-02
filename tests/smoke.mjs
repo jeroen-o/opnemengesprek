@@ -73,6 +73,9 @@ try {
   const found = new Set();
   for (const t of ['record', 'live', 'transcript', 'checklist', 'docs', 'verslag', 'handleiding']) { await page.click(`.tab[data-tab=${t}]`); await page.waitForTimeout(200); (await axeRun()).forEach(v => found.add(t + ': ' + v)); }
   check(!found.size, 'Geen WCAG 2.2 AA-schendingen (axe-core)', [...found].join(' | '));
+  await page.goto(BASE + 'privacy.html', { waitUntil: 'networkidle' });
+  const priv = await axeRun();
+  check(!priv.length, 'Privacypagina: geen WCAG 2.2 AA-schendingen', priv.join(' | '));
 
   check(!errors.length, 'Geen fouten in de console', errors.join(' | '));
 } finally {

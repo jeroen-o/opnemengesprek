@@ -8,33 +8,50 @@
 <link rel="canonical" href="https://www.opnemengesprek.nl/privacy.html">
 <meta name="robots" content="index, follow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
 <meta name="theme-color" content="#1e40af">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.6; padding: 20px 16px; }
-  main { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; }
+  :root { --ink: #0f172a; --muted: #475569; --line: #e3e8f0; --brand: #1d4ed8; --brand-2: #2563eb; --radius: 14px;
+          --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .12); }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: radial-gradient(1100px 420px at 50% -160px, #dbe6ff 0%, rgba(219, 230, 255, 0) 72%), #f5f7fb; color: #0f172a; line-height: 1.6; padding: 20px 16px; }
+  .site-header { max-width: 860px; margin: 0 auto 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: linear-gradient(120deg, #fff 0%, #fff 55%, #eef4ff 100%); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 18px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); flex: 1 1 260px; min-width: 0; border-radius: 10px; }
+  .brand svg { flex-shrink: 0; border-radius: 11px; box-shadow: 0 6px 16px -6px rgba(29, 78, 216, .55); }
+  .brand strong { display: block; font-size: 16px; font-weight: 750; letter-spacing: -.01em; line-height: 1.25; }
+  .brand span { display: block; font-size: 12px; color: var(--muted); }
+  .btn-back { display: inline-flex; align-items: center; gap: 6px; background: var(--brand-2); color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 10px; box-shadow: 0 1px 2px rgba(29, 78, 216, .25); }
+  .btn-back:hover { background: var(--brand); }
+  main { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; }
+  :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   a { color: #2563eb; }
   .back { display: inline-block; font-size: 13px; margin-bottom: 18px; text-decoration: none; }
-  h1 { font-size: 24px; margin-bottom: 6px; }
+  h1 { font-size: 26px; letter-spacing: -.015em; line-height: 1.25; margin-bottom: 6px; }
   .meta { font-size: 12px; color: #64748b; margin-bottom: 22px; }
-  h2 { font-size: 17px; margin: 26px 0 8px; color: #0f172a; }
+  h2 { font-size: 18px; letter-spacing: -.01em; margin: 28px 0 8px; padding-top: 18px; border-top: 1px solid var(--line); color: #0f172a; }
+  .box h2, #aanbieder h2 { border-top: none; padding-top: 0; }
   p, li { font-size: 14px; color: #334155; }
   ul { padding-left: 20px; margin: 6px 0; }
   li { margin: 3px 0; }
-  .box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+  .box { background: #eff6ff; border: 1px solid #d6e4ff; border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
   .wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
-  th { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+  th { font-size: 11px; color: #475569; background: #f8fafc; text-transform: uppercase; letter-spacing: .04em; }
   #aanbieder dl { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; font-size: 14px; }
   #aanbieder dt { color: #64748b; }
   footer { max-width: 860px; margin: 16px auto 0; font-size: 11px; color: #475569; text-align: center; }
-  @media (max-width: 560px) { main { padding: 20px 16px; } #aanbieder dl { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { main { padding: 20px 16px; } .site-header { padding: 12px 14px; } .btn-back { width: 100%; justify-content: center; } #aanbieder dl { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
+<header class="site-header">
+  <a class="brand" href="./"><svg width="44" height="44" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><rect x="20" y="10" width="18" height="28" rx="9" fill="#fff"/><path d="M24.5 19h9M24.5 25h9" stroke="#1d4ed8" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/><path d="M13 28a16 16 0 0 0 32 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M29 44.5V52M21.5 53h15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="49" cy="47" r="10.5" fill="#16a34a" stroke="#fff" stroke-width="3"/><path d="M44.2 47.3l3.2 3.2 6.2-6.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Opnemen gesprek en transcriptie</strong><span>Voor de hypotheek- en financieel adviseur</span></span></a>
+  <a class="btn-back" href="./">← Terug naar de tool</a>
+</header>
 <main>
-  <a class="back" href="./">← Terug naar de tool</a>
   <h1>Privacyverklaring en colofon</h1>
   <div class="meta">Opnemen gesprek en transcriptie voor de hypotheek- en financieel adviseur · laatst bijgewerkt op 2 december 2026</div>
 
