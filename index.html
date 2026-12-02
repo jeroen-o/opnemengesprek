@@ -43,7 +43,7 @@
   "inLanguage": "nl-NL",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Webbrowser",
-  "browserRequirements": "Chrome of Edge voor live transcriberen; overige functies ook in Firefox en Safari",
+  "browserRequirements": "Chrome of Edge voor live transcriberen en Teams-opname; overige functies ook in Firefox en Safari",
   "isAccessibleForFree": true,
   "offers": {
    "@type": "Offer",
@@ -55,11 +55,13 @@
    "audienceType": "Hypotheekadviseurs en financieel adviseurs in Nederland"
   },
   "featureList": [
-   "Klantgesprek opnemen (microfoon of Teams-/online gesprek)",
+   "Klantgesprek opnemen met microfoonkeuze en niveaumeter",
+   "Teams-/online gesprek opnemen met adviseur en klant in aparte kanalen",
+   "Opname lokaal uitschrijven met Whisper, zonder Google",
    "Live transcriberen met tijdstempels",
    "Transcript inlezen (.txt, .vtt, .srt, .docx)",
    "Checklist op basis van de AFM Leidraad Hypotheekadvisering 2026 (116 punten)",
-   "Automatische herkenning van besproken onderwerpen",
+   "Automatische herkenning van besproken en uitgestelde onderwerpen",
    "Gespreksverslag met goedkeuring door de adviseur",
    "Concept-klantmail via Gmail of Outlook",
    "Contactmoment naar Google Agenda, Outlook of .ics",
@@ -85,7 +87,7 @@
     "name": "Wat is Opnemen Gesprek?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "Opnemen Gesprek is een gratis webtool voor hypotheekadviseurs. Je neemt een klantgesprek op of transcribeert het live, vinkt een checklist af die gebaseerd is op de AFM Leidraad Hypotheekadvisering (april 2026) en maakt een gespreksverslag, concept-klantmail en voorbereiding voor het vervolggesprek."
+     "text": "Opnemen Gesprek is een gratis webtool voor hypotheekadviseurs. Je neemt een klantgesprek op en laat het lokaal uitschrijven, of je transcribeert het live. Daarna vink je een checklist af die gebaseerd is op de AFM Leidraad Hypotheekadvisering (april 2026) en maak je een gespreksverslag, concept-klantmail en voorbereiding voor het vervolggesprek."
     }
    },
    {
@@ -93,7 +95,15 @@
     "name": "Waar worden de gegevens verwerkt?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "In je eigen browser. Audio, transcripties, checklist en verslag worden niet naar een server van Opnemen Gesprek gestuurd. Uitzonderingen: live transcriberen en inspreken gebruiken de spraakdienst van Google in Chrome of Edge, en het zelfcontrolepakket gaat alleen naar Claude.ai als je het daar zelf uploadt."
+     "text": "In je eigen browser. Audio, transcripties, checklist en verslag worden niet naar een server van Opnemen Gesprek gestuurd. Ook het uitschrijven van een opname gebeurt op je eigen apparaat; alleen het spraakmodel wordt eenmalig gedownload van Hugging Face. Uitzonderingen: live transcriberen en inspreken gebruiken de spraakdienst van Google in Chrome of Edge, en het zelfcontrolepakket gaat alleen naar Claude.ai als je het daar zelf uploadt. Opslaan op je apparaat gebeurt alleen als je dat zelf aanzet."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Kan ik een gesprek uitschrijven zonder Google?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Ja. Neem het gesprek op en klik op Uitschrijven: het spraakmodel Whisper zet de opname op je eigen apparaat om in tekst met tijdstempels, ook zonder internetverbinding zodra het model is gedownload. Je kiest tussen snelle en nauwkeurigere modellen; het model Beste kwaliteit werkt op computers met een geschikte grafische kaart. Controleer namen en bedragen altijd zelf."
     }
    },
    {
@@ -101,7 +111,7 @@
     "name": "Welke checklist gebruikt de tool?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "De checklist telt 116 aandachtspunten, gebaseerd op de AFM Leidraad Hypotheekadvisering van april 2026, waaronder de nieuwe hoofdstukken verduurzaming, relatiebeëindiging en oversluiten. Je kiest het type gesprek: aankoop (starter of doorstromer), oversluiten, uitkopen partner, seniorenhypotheek, verduurzaming, periodiek onderhoud, pensioenadvies aan een werkgever, pensioentransitie of een klantinventarisatie particulier inclusief schadeverzekeringen. Je ziet dan alleen de relevante onderdelen."
+     "text": "De checklist telt 116 aandachtspunten, gebaseerd op de AFM Leidraad Hypotheekadvisering van april 2026, waaronder de nieuwe hoofdstukken verduurzaming, relatiebeëindiging en oversluiten. Je kiest het type gesprek: aankoop (starter of doorstromer), oversluiten, uitkopen partner, seniorenhypotheek, verduurzaming, periodiek onderhoud, pensioenadvies aan een werkgever, pensioentransitie of een klantinventarisatie particulier inclusief schadeverzekeringen. Je ziet dan alleen de relevante onderdelen. Onderwerpen die in het gesprek worden doorgeschoven naar later, tellen niet als besproken."
     }
    },
    {
@@ -122,6 +132,22 @@
    },
    {
     "@type": "Question",
+    "name": "Kan ik bij een Teams-gesprek zien wie wat zegt?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Ja. Bij het opnemen van een Teams- of online gesprek komt je eigen microfoon in het linkerkanaal en de klant in het rechterkanaal. Bij het uitschrijven krijgt elke regel daardoor automatisch het label Adviseur of Klant. Gebruik een headset voor het schoonste resultaat en controleer de labels voordat het transcript in het dossier gaat."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Wat als de browser vastloopt tijdens een opname?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Zet bij Opnemen de optie aan om de opname tussentijds op je apparaat te bewaren. Loopt de browser vast of sluit je het tabblad per ongeluk, dan kun je de opname bij het opnieuw openen herstellen. De kopie wordt gewist als je de opname verwijdert of een nieuwe start, en anders na 7 dagen. Zonder deze optie waarschuwt de browser als je het tabblad sluit terwijl er een opname openstaat."
+    }
+   },
+   {
+    "@type": "Question",
     "name": "Moet ik de klant vertellen dat ik opneem?",
     "acceptedAnswer": {
      "@type": "Answer",
@@ -133,7 +159,7 @@
     "name": "Wat kost Opnemen Gesprek?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "Niets. De tool is gratis en werkt zonder account in Chrome, Edge, Firefox en Safari; live transcriberen werkt in Chrome en Edge."
+     "text": "Niets. De tool is gratis en werkt zonder account in Chrome, Edge, Firefox en Safari; live transcriberen en het opnemen van een Teams-gesprek werken in Chrome en Edge."
     }
    }
   ]
@@ -1460,7 +1486,8 @@ De bewaarde kopie wordt gewist als je de opname verwijdert, een nieuwe opname st
       <div>
         <h3>Wat kun je ermee?</h3>
         <ul>
-          <li>Gesprek opnemen via de microfoon of een Teams-/online gesprek</li>
+          <li>Gesprek opnemen via de microfoon of een Teams-/online gesprek, met adviseur en klant in aparte kanalen</li>
+          <li>Opname lokaal uitschrijven met Whisper, zonder Google</li>
           <li>Live transcriberen met tijdstempels, of een transcript inlezen (.txt, .vtt, .srt, .docx)</li>
           <li>Checklist per type gesprek: hypotheek (starter, doorstromer, oversluiten, verduurzaming, onderhoud, uitkopen partner, senioren), pensioenadvies aan werkgevers inclusief pensioentransitie, en een klantinventarisatie particulier inclusief schadeverzekeringen</li>
           <li>Gespreksverslag met kernpunten, afspraken, afwijkingen van advies en aannames</li>
@@ -1472,21 +1499,25 @@ De bewaarde kopie wordt gewist als je de opname verwijdert, een nieuwe opname st
         <h3>Voor wie?</h3>
         <p>Voor hypotheekadviseurs en financieel adviseurs in Nederland die hun klantgesprekken willen vastleggen voor het dossier, zonder klantgegevens naar een extra cloudplatform te sturen.</p>
         <h3>Privacy</h3>
-        <p>Er wordt geen ingevoerde informatie naar een server van Opnemen Gesprek gestuurd. Live transcriberen loopt via de spraakdienst van Google in Chrome of Edge; het zelfcontrolepakket gaat alleen naar Claude.ai als je het zelf uploadt.</p>
+        <p>Er wordt geen ingevoerde informatie naar een server van Opnemen Gesprek gestuurd. Uitschrijven met Whisper gebeurt op je eigen apparaat. Live transcriberen loopt via de spraakdienst van Google in Chrome of Edge; het zelfcontrolepakket gaat alleen naar Claude.ai als je het zelf uploadt.</p>
       </div>
     </div>
     <h3>Veelgestelde vragen</h3>
       <details class="guide-faq">
         <summary>Wat is Opnemen Gesprek?</summary>
-        <div class="faq-content">Opnemen Gesprek is een gratis webtool voor hypotheekadviseurs. Je neemt een klantgesprek op of transcribeert het live, vinkt een checklist af die gebaseerd is op de AFM Leidraad Hypotheekadvisering (april 2026) en maakt een gespreksverslag, concept-klantmail en voorbereiding voor het vervolggesprek.</div>
+        <div class="faq-content">Opnemen Gesprek is een gratis webtool voor hypotheekadviseurs. Je neemt een klantgesprek op en laat het lokaal uitschrijven, of je transcribeert het live. Daarna vink je een checklist af die gebaseerd is op de AFM Leidraad Hypotheekadvisering (april 2026) en maak je een gespreksverslag, concept-klantmail en voorbereiding voor het vervolggesprek.</div>
       </details>
       <details class="guide-faq">
         <summary>Waar worden de gegevens verwerkt?</summary>
-        <div class="faq-content">In je eigen browser. Audio, transcripties, checklist en verslag worden niet naar een server van Opnemen Gesprek gestuurd. Uitzonderingen: live transcriberen en inspreken gebruiken de spraakdienst van Google in Chrome of Edge, en het zelfcontrolepakket gaat alleen naar Claude.ai als je het daar zelf uploadt.</div>
+        <div class="faq-content">In je eigen browser. Audio, transcripties, checklist en verslag worden niet naar een server van Opnemen Gesprek gestuurd. Ook het uitschrijven van een opname gebeurt op je eigen apparaat; alleen het spraakmodel wordt eenmalig gedownload van Hugging Face. Uitzonderingen: live transcriberen en inspreken gebruiken de spraakdienst van Google in Chrome of Edge, en het zelfcontrolepakket gaat alleen naar Claude.ai als je het daar zelf uploadt. Opslaan op je apparaat gebeurt alleen als je dat zelf aanzet.</div>
+      </details>
+      <details class="guide-faq">
+        <summary>Kan ik een gesprek uitschrijven zonder Google?</summary>
+        <div class="faq-content">Ja. Neem het gesprek op en klik op Uitschrijven: het spraakmodel Whisper zet de opname op je eigen apparaat om in tekst met tijdstempels, ook zonder internetverbinding zodra het model is gedownload. Je kiest tussen snelle en nauwkeurigere modellen; het model Beste kwaliteit werkt op computers met een geschikte grafische kaart. Controleer namen en bedragen altijd zelf.</div>
       </details>
       <details class="guide-faq">
         <summary>Welke checklist gebruikt de tool?</summary>
-        <div class="faq-content">De checklist telt 116 aandachtspunten, gebaseerd op de AFM Leidraad Hypotheekadvisering van april 2026, waaronder de nieuwe hoofdstukken verduurzaming, relatiebeëindiging en oversluiten. Je kiest het type gesprek: aankoop (starter of doorstromer), oversluiten, uitkopen partner, seniorenhypotheek, verduurzaming, periodiek onderhoud, pensioenadvies aan een werkgever, pensioentransitie of een klantinventarisatie particulier inclusief schadeverzekeringen. Je ziet dan alleen de relevante onderdelen.</div>
+        <div class="faq-content">De checklist telt 116 aandachtspunten, gebaseerd op de AFM Leidraad Hypotheekadvisering van april 2026, waaronder de nieuwe hoofdstukken verduurzaming, relatiebeëindiging en oversluiten. Je kiest het type gesprek: aankoop (starter of doorstromer), oversluiten, uitkopen partner, seniorenhypotheek, verduurzaming, periodiek onderhoud, pensioenadvies aan een werkgever, pensioentransitie of een klantinventarisatie particulier inclusief schadeverzekeringen. Je ziet dan alleen de relevante onderdelen. Onderwerpen die in het gesprek worden doorgeschoven naar later, tellen niet als besproken.</div>
       </details>
       <details class="guide-faq">
         <summary>Is de tool goedgekeurd door de AFM?</summary>
@@ -1497,12 +1528,20 @@ De bewaarde kopie wordt gewist als je de opname verwijdert, een nieuwe opname st
         <div class="faq-content">Ja, via lichte koppelingen zonder API: Teams-transcripts (.vtt of .docx) inlezen, een Teams- of online gesprek opnemen, de samenvatting delen in een Teams-chat, een concept-klantmail openen in Gmail of Outlook, het contactmoment in Google Agenda of de Outlook-agenda zetten, en het verslag als PDF of HTML opslaan voor het eBlinqx-dossier.</div>
       </details>
       <details class="guide-faq">
+        <summary>Kan ik bij een Teams-gesprek zien wie wat zegt?</summary>
+        <div class="faq-content">Ja. Bij het opnemen van een Teams- of online gesprek komt je eigen microfoon in het linkerkanaal en de klant in het rechterkanaal. Bij het uitschrijven krijgt elke regel daardoor automatisch het label Adviseur of Klant. Gebruik een headset voor het schoonste resultaat en controleer de labels voordat het transcript in het dossier gaat.</div>
+      </details>
+      <details class="guide-faq">
+        <summary>Wat als de browser vastloopt tijdens een opname?</summary>
+        <div class="faq-content">Zet bij Opnemen de optie aan om de opname tussentijds op je apparaat te bewaren. Loopt de browser vast of sluit je het tabblad per ongeluk, dan kun je de opname bij het opnieuw openen herstellen. De kopie wordt gewist als je de opname verwijdert of een nieuwe start, en anders na 7 dagen. Zonder deze optie waarschuwt de browser als je het tabblad sluit terwijl er een opname openstaat.</div>
+      </details>
+      <details class="guide-faq">
         <summary>Moet ik de klant vertellen dat ik opneem?</summary>
         <div class="faq-content">Ja. Volgens de AVG informeer je de klant vooraf over de opname, het doel en de bewaartermijn. De tool bevat een voorleestekst en legt het tijdstip vast waarop je bevestigt dat de klant akkoord is.</div>
       </details>
       <details class="guide-faq">
         <summary>Wat kost Opnemen Gesprek?</summary>
-        <div class="faq-content">Niets. De tool is gratis en werkt zonder account in Chrome, Edge, Firefox en Safari; live transcriberen werkt in Chrome en Edge.</div>
+        <div class="faq-content">Niets. De tool is gratis en werkt zonder account in Chrome, Edge, Firefox en Safari; live transcriberen en het opnemen van een Teams-gesprek werken in Chrome en Edge.</div>
       </details>
     <p class="about-note">Opnemen Gesprek is niet verbonden aan de AFM. De tool is een hulpmiddel voor de adviseur en biedt geen garantie van compliance.</p>
   </section>
