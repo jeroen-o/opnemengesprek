@@ -100,7 +100,7 @@
     "name": "Welke checklist gebruikt de tool?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "De checklist telt 116 aandachtspunten, gebaseerd op de AFM Leidraad Hypotheekadvisering van april 2026, waaronder de nieuwe hoofdstukken verduurzaming, relatiebeëindiging en oversluiten. Je kiest het type gesprek: aankoop, oversluiten, aanvullende hypotheek voor verduurzaming of periodiek onderhoud."
+     "text": "De checklist telt 116 aandachtspunten, gebaseerd op de AFM Leidraad Hypotheekadvisering van april 2026, waaronder de nieuwe hoofdstukken verduurzaming, relatiebeëindiging en oversluiten. Je kiest het type gesprek: aankoop (starter of doorstromer), oversluiten, uitkopen partner, seniorenhypotheek, verduurzaming, periodiek onderhoud, pensioenadvies aan een werkgever, pensioentransitie of een klantinventarisatie particulier inclusief schadeverzekeringen. Je ziet dan alleen de relevante onderdelen."
     }
    },
    {
@@ -171,6 +171,7 @@
 
   .tabs { display: flex; border-bottom: 1px solid #e2e8f0; margin: -20px -20px 20px -20px; overflow-x: auto; }
   .tab { flex: 1; min-width: fit-content; padding: 14px 10px; background: none; border: none; border-bottom: 2px solid transparent; font-size: 12px; font-weight: 500; color: #64748b; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+  @media (max-width: 640px) { .tabs { flex-wrap: wrap; overflow-x: visible; } .tab { flex: 1 1 33%; padding: 12px 6px; } }
   .tab:hover { background: #f8fafc; }
   .tab.active { color: #2563eb; background: #eff6ff; border-bottom-color: #2563eb; }
   .tab-content { display: none; }
@@ -813,15 +814,15 @@
     <div class="card-title">Klantgegevens</div>
     <div class="form-grid">
       <div>
-        <label>Klantnaam <span class="required">*</span></label>
+        <label for="customerName">Klantnaam <span class="required">*</span></label>
         <input type="text" id="customerName" placeholder="Bijv. Jan de Vries">
       </div>
       <div>
-        <label>Klant-ID / eBlinqx-relatienummer (optioneel)</label>
+        <label for="customerId">Klant-ID / eBlinqx-relatienummer (optioneel)</label>
         <input type="text" id="customerId" placeholder="CRM referentie">
       </div>
       <div class="full">
-        <label>Notities (optioneel)</label>
+        <label for="notes">Notities (optioneel)</label>
         <textarea id="notes" rows="2" placeholder="Optionele context voor dit gesprek..."></textarea>
       </div>
       <div class="full">
@@ -937,7 +938,7 @@
         <div class="whisper-box">
           <h4>Opname uitschrijven, lokaal op dit apparaat</h4>
           <div class="share-row">
-            <select id="wModel" class="std" style="width:auto;">
+            <select id="wModel" aria-label="Spraakmodel voor uitschrijven" class="std" style="width:auto;">
               <option value="Xenova/whisper-tiny">Snel: tiny (± 40 MB)</option>
               <option value="Xenova/whisper-base" selected>Standaard: base (± 80 MB)</option>
               <option value="Xenova/whisper-small">Nauwkeurig: small (± 250 MB)</option>
@@ -959,7 +960,7 @@
       </div>
       <div id="liveSupported">
         <div class="lang-selector">
-          <label style="margin-bottom:0;">Taal:</label>
+          <label for="liveLanguage" style="margin-bottom:0;">Taal:</label>
           <select id="liveLanguage">
             <option value="nl-NL" selected>Nederlands</option>
             <option value="en-US">Engels (VS)</option>
@@ -1012,13 +1013,13 @@
         <input type="file" id="fileInput" accept=".txt,.md,.vtt,.srt,.docx,text/plain,audio/*,video/mp4,.m4a,.mp3,.wav,.webm,.ogg,.mp4">
       </label>
       <div class="hint" style="margin-top:8px;">Audio wordt lokaal uitgeschreven met Whisper, model:
-        <select id="wModel2" class="std" style="width:auto; padding:4px 8px; font-size:12px;">
+        <select id="wModel2" aria-label="Spraakmodel voor uitschrijven" class="std" style="width:auto; padding:4px 8px; font-size:12px;">
           <option value="Xenova/whisper-tiny">Snel: tiny (± 40 MB)</option>
           <option value="Xenova/whisper-base" selected>Standaard: base (± 80 MB)</option>
           <option value="Xenova/whisper-small">Nauwkeurig: small (± 250 MB)</option>
         </select></div>
       <div class="divider"><div class="line"></div><div class="text">of plak handmatig</div><div class="line"></div></div>
-      <label>Transcriptie</label>
+      <label for="transcriptText">Transcriptie</label>
       <textarea id="transcriptText" rows="10" placeholder="Plak hier de transcriptie van het klantgesprek..."></textarea>
       <div class="char-count" id="charCount" style="display:none;"></div>
       <div class="topics-panel">
@@ -1125,7 +1126,7 @@
           <textarea id="vAdvisorNote" rows="3" placeholder="Eigen observaties na het gesprek. Inspreken werkt in Chrome/Edge via de spraakdienst van Google."></textarea>
         </div>
         <div class="form-grid span2">
-          <div><label for="vNextContact">Volgend contactmoment / nabellen</label><div style="display:flex; gap:8px;"><input type="date" id="vNextContact"><input type="time" id="vNextTime" value="10:00" style="width:auto; padding:9px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;"></div></div>
+          <div><label for="vNextContact">Volgend contactmoment / nabellen</label><div style="display:flex; gap:8px;"><input type="date" id="vNextContact"><input type="time" id="vNextTime" aria-label="Tijdstip contactmoment" value="10:00" style="width:auto; padding:9px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;"></div></div>
           <div><label for="vMailTo">E-mailadres klant (voor conceptmail)</label><input type="email" id="vMailTo" placeholder="naam@voorbeeld.nl"></div>
         </div>
         <label class="inline-check span2" style="font-size:13px; align-items:flex-start;"><input type="checkbox" id="vApproved" style="margin-top:3px;"> Verslag gecontroleerd en goedgekeurd door de adviseur. Zolang dit niet is aangevinkt, staat er CONCEPT op het verslag.</label>
@@ -1438,7 +1439,7 @@
       </details>
       <details class="guide-faq">
         <summary>Welke checklist gebruikt de tool?</summary>
-        <div class="faq-content">De checklist telt 116 aandachtspunten, gebaseerd op de AFM Leidraad Hypotheekadvisering van april 2026, waaronder de nieuwe hoofdstukken verduurzaming, relatiebeëindiging en oversluiten. Je kiest het type gesprek: aankoop, oversluiten, aanvullende hypotheek voor verduurzaming of periodiek onderhoud.</div>
+        <div class="faq-content">De checklist telt 116 aandachtspunten, gebaseerd op de AFM Leidraad Hypotheekadvisering van april 2026, waaronder de nieuwe hoofdstukken verduurzaming, relatiebeëindiging en oversluiten. Je kiest het type gesprek: aankoop (starter of doorstromer), oversluiten, uitkopen partner, seniorenhypotheek, verduurzaming, periodiek onderhoud, pensioenadvies aan een werkgever, pensioentransitie of een klantinventarisatie particulier inclusief schadeverzekeringen. Je ziet dan alleen de relevante onderdelen.</div>
       </details>
       <details class="guide-faq">
         <summary>Is de tool goedgekeurd door de AFM?</summary>
