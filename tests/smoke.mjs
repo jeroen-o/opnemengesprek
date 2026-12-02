@@ -1,10 +1,12 @@
 // Rooktest: laadt de site in Chromium en controleert de belangrijkste functies.
-// Lokaal: npm i --no-save playwright && npx playwright install chromium && node tests/smoke.mjs
+// Lokaal: npm i --no-save playwright axe-core && npx playwright install chromium && node tests/smoke.mjs
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { createRequire } from 'node:module';
+const AXE = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.txt': 'text/plain', '.xml': 'application/xml' };
@@ -65,6 +67,12 @@ try {
   await m.goto(BASE, { waitUntil: 'networkidle' });
   const sw = await m.evaluate(() => document.documentElement.scrollWidth);
   check(sw <= 390, 'Geen horizontale scroll op mobiel', sw + 'px');
+
+  // Toegankelijkheid (WCAG 2.2 AA) met axe-core, op elk tabblad
+  const axeRun = async () => { await page.addScriptTag({ content: AXE }).catch(() => {}); return page.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })).violations.map(v => v.id + ' (' + v.nodes.map(n => n.target.join(' ')).slice(0, 3).join(', ') + ')')); };
+  const found = new Set();
+  for (const t of ['record', 'live', 'transcript', 'checklist', 'docs', 'verslag', 'handleiding']) { await page.click(`.tab[data-tab=${t}]`); await page.waitForTimeout(200); (await axeRun()).forEach(v => found.add(t + ': ' + v)); }
+  check(!found.size, 'Geen WCAG 2.2 AA-schendingen (axe-core)', [...found].join(' | '));
 
   check(!errors.length, 'Geen fouten in de console', errors.join(' | '));
 } finally {

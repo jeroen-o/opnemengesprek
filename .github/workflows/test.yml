@@ -12,6 +12,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm i --no-save playwright@1.49.1
+      - run: npm i --no-save playwright@1.49.1 axe-core@4.10.2
       - run: npx playwright install --with-deps chromium
       - run: node tests/smoke.mjs
