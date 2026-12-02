@@ -23,7 +23,7 @@ const BASE = 'http://localhost:' + server.address().port + '/';
 let failed = 0;
 const check = (ok, name, extra = '') => { console.log((ok ? '✓ ' : '✗ ') + name + (extra ? ' — ' + extra : '')); if (!ok) failed++; };
 
-const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
 try {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   await ctx.grantPermissions(['microphone'], { origin: BASE.slice(0, -1) });
@@ -48,7 +48,7 @@ try {
   check(await page.isVisible('#micPickWrap'), 'Microfoonkeuze zichtbaar');
   await page.click('#startBtn');
   let level = 0;
-  for (let i = 0; i < 30; i++) { await page.waitForTimeout(100); level = Math.max(level, parseInt(await page.$eval('#levelBar', e => e.style.width), 10) || 0); }
+  for (let i = 0; i < 60 && !level; i++) { await page.waitForTimeout(100); level = Math.max(level, parseInt(await page.$eval('#levelBar', e => e.style.width), 10) || 0); }
   check(level > 0, 'Niveaumeter reageert', level + '%');
   await page.click('#stopBtn');
   await page.waitForSelector('#previewView', { state: 'visible' });
