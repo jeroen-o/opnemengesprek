@@ -1,6 +1,6 @@
 // Service worker: maakt de tool installeerbaar en bruikbaar zonder verbinding.
 // Netwerk eerst (altijd de nieuwste versie), cache alleen als terugval. Er worden geen klantgegevens gecachet.
-const CACHE = 'og-shell-v3';
+const CACHE = 'og-shell-v4';
 const SHELL = ['./', './index.html', './privacy.html', './favicon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
