@@ -205,6 +205,9 @@
   .tab-content.active { display: block; }
 
   .perm-banner { border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 12px; font-size: 13px; }
+  .perm-banner .content { flex: 1; min-width: 0; }
+  .perm-allow { flex-shrink: 0; align-self: center; }
+  @media (max-width: 520px) { .perm-banner { flex-wrap: wrap; } .perm-allow { width: 100%; justify-content: center; } }
   .perm-banner.success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
   .perm-banner.info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
   .perm-banner.error { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
@@ -904,6 +907,10 @@
       <div class="title" id="permTitle">Microfoontoegang</div>
       <div id="permMessage">Bezig met controleren...</div>
     </div>
+    <button type="button" class="btn-primary btn-sm perm-allow" id="permAllowBtn" style="display:none;">
+      <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      Microfoon toestaan
+    </button>
   </div>
 
   <div class="card" id="werkruimte" tabindex="-1">
@@ -1682,11 +1689,12 @@ De bewaarde kopie wordt gewist als je de opname verwijdert, een nieuwe opname st
   const liveStatusIndicator = document.getElementById('liveStatusIndicator');
   const liveTimestamps = document.getElementById('liveTimestamps');
 
-  function showBanner(type, title, message) {
+  function showBanner(type, title, message, allowBtn) {
     permBanner.className = 'perm-banner ' + type;
     permBanner.style.display = 'flex';
     permTitle.textContent = title;
     permMessage.textContent = message;
+    document.getElementById('permAllowBtn').style.display = allowBtn ? 'inline-flex' : 'none';
   }
   function hideBanner() { permBanner.style.display = 'none'; }
 
@@ -1709,7 +1717,7 @@ De bewaarde kopie wordt gewist als je de opname verwijdert, een nieuwe opname st
           setMicStatus('denied');
           showBanner('error', 'Microfoontoegang geblokkeerd', 'Klik op het slotje in de adresbalk en zet Microfoon op "Toestaan". Ververs daarna de pagina.');
         } else {
-          showBanner('info', 'Microfoon nog niet toegestaan', 'Klik op "Microfoon toestaan" om te beginnen.');
+          showBanner('info', 'Microfoon nog niet toegestaan', 'Geef de browser eenmalig toegang tot je microfoon om op te nemen of live te transcriberen.', true);
         }
         result.onchange = () => {
           if (result.state === 'granted') {
@@ -1721,10 +1729,10 @@ De bewaarde kopie wordt gewist als je de opname verwijdert, een nieuwe opname st
           }
         };
       } catch (e) {
-        showBanner('info', 'Microfoon nodig', 'Klik op "Microfoon toestaan" om te beginnen.');
+        showBanner('info', 'Microfoon nodig', 'Geef de browser eenmalig toegang tot je microfoon om op te nemen of live te transcriberen.', true);
       }
     } else {
-      showBanner('info', 'Microfoon nodig', 'Klik op "Microfoon toestaan" om te beginnen.');
+      showBanner('info', 'Microfoon nodig', 'Geef de browser eenmalig toegang tot je microfoon om op te nemen of live te transcriberen.', true);
     }
   }
 
@@ -1755,6 +1763,7 @@ De bewaarde kopie wordt gewist als je de opname verwijdert, een nieuwe opname st
   function showStartButton() { requestBtn.style.display = 'none'; startBtn.style.display = 'inline-flex'; }
 
   requestBtn.addEventListener('click', requestMicPermission);
+  document.getElementById('permAllowBtn').addEventListener('click', requestMicPermission);
 
   let liveNetRetries = 0, liveRestartDelay = 0;
   function initSpeechRecognition() {
