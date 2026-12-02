@@ -8,7 +8,7 @@ Prijs: gratis
 Doelgroep: hypotheekadviseurs en financieel adviseurs in Nederland
 
 ## Functies
-- Klantgesprek opnemen via de microfoon, of een Teams-/online gesprek via een gedeeld tabblad met geluid
+- Klantgesprek opnemen via een te kiezen microfoon met niveaumeter, of een Teams-/online gesprek via een gedeeld tabblad met geluid (adviseur en klant in aparte kanalen, automatisch gelabeld bij uitschrijven)
 - Live transcriberen met tijdstempels (Chrome en Edge, via de spraakdienst van Google)
 - Transcript inlezen: .txt, .md, .vtt, .srt en Teams-transcript als .docx
 - Checklist met 116 aandachtspunten op basis van de AFM Leidraad Hypotheekadvisering (april 2026), inclusief verduurzaming, relatiebeëindiging en oversluiten
@@ -23,7 +23,8 @@ Doelgroep: hypotheekadviseurs en financieel adviseurs in Nederland
 ## Privacy
 - Er wordt geen ingevoerde informatie naar een server van Opnemen Gesprek gestuurd.
 - Uitzonderingen: live transcriberen en inspreken (spraakdienst van Google) en het zelfcontrolepakket (alleen als de gebruiker het zelf naar Claude.ai uploadt).
-- Lokaal opslaan op het apparaat is opt-in, met instelbare bewaartermijn; zelfcontrolepakket wordt standaard geanonimiseerd.
+- Lokaal opslaan op het apparaat is opt-in, met instelbare bewaartermijn; tussentijds bewaren van een opname (herstel na vastlopen) is opt-in en wordt na maximaal 7 dagen gewist; zelfcontrolepakket wordt standaard geanonimiseerd.
+- Alle programmacode (ook de Whisper- en pdf-bibliotheek) komt van de website zelf; alleen het spraakmodel wordt van Hugging Face gedownload.
 - Privacyverklaring: https://www.opnemengesprek.nl/privacy.html
 
 ## Belangrijk

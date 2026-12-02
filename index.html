@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Opnemen gesprek en transcriptie voor de hypotheek- en financieel adviseur | opnemengesprek.nl</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; object-src 'none'; base-uri 'self'">
 <meta name="description" content="Conceptversie. Neem klantgesprekken op, transcribeer live en leg vast met een checklist op basis van de AFM Leidraad Hypotheekadvisering 2026. Gratis en lokaal in je browser.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://www.opnemengesprek.nl/">
@@ -526,6 +527,17 @@
   .tpl-row label { margin: 0; }
   .tpl-row select { flex: 1; min-width: 200px; }
   .suggest-bar { display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; margin-bottom: 12px; font-size: 12px; color: #1e3a8a; }
+  .level-wrap { width: 240px; max-width: 80%; height: 6px; background: #e2e8f0; border-radius: 3px; margin: 12px auto 16px; overflow: hidden; }
+  .level-bar { height: 100%; width: 0; background: #16a34a; transition: width .08s linear; }
+  .level-warn { font-size: 12px; color: #b45309; margin-top: 6px; text-align: center; }
+  .mic-pick { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 4px 0 12px; font-size: 13px; flex-wrap: wrap; }
+  .mic-pick label { margin: 0; }
+  .mic-pick select.std { width: auto; max-width: 300px; padding: 6px 8px; font-size: 13px; }
+  .backup-row { text-align: center; margin-top: 8px; }
+  .backup-row .inline-check { text-align: left; }
+  .restore-bar .btn-row { margin-top: 8px; justify-content: flex-start; }
+  .live-note { margin: 0 0 4px; }
+  .cl-suggest.defer { color: #b45309; background: #fffbeb; }
   .cl-suggest { margin-top: 4px; font-size: 11px; color: #1d4ed8; background: #eff6ff; border-radius: 6px; padding: 4px 8px; font-style: italic; display: block; }
   .checklist-item.status-done .cl-suggest, .checklist-item.status-na .cl-suggest { text-decoration: none; display: inline-block; }
   .cl-suggest .ts { font-style: normal; font-weight: 600; font-family: ui-monospace, Consolas, monospace; margin-right: 4px; }
@@ -896,11 +908,21 @@
     </div>
 
     <div class="tab-content active" id="tab-record">
+      <div class="perm-banner info restore-bar" id="restoreBar" style="display:none;">
+        <div class="content">
+          <div class="title">Opname gevonden op dit apparaat</div>
+          <div id="restoreText"></div>
+          <div class="btn-row"><button class="btn-primary btn-sm" id="restoreBtn">Herstellen</button><button class="btn-secondary btn-sm" id="restoreDelBtn">Verwijderen</button></div>
+        </div>
+      </div>
       <div id="recordView" class="record-area">
         <div class="mic-circle" id="micCircle">
           <svg class="mic-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         </div>
         <div class="timer" id="timer">00:00</div>
+        <div class="level-wrap" id="levelWrap" style="display:none;" aria-hidden="true"><div class="level-bar" id="levelBar"></div></div>
+        <div class="level-warn" id="levelWarn" style="display:none;" role="status">Al even vrijwel geen geluid. Controleer of de juiste microfoon is gekozen en niet gedempt is.</div>
+        <div class="mic-pick" id="micPickWrap" style="display:none;"><label for="micSelect">Microfoon:</label><select id="micSelect" class="std"></select></div>
         <div class="btn-row" id="recordControls">
           <button class="btn-primary" id="requestBtn">
             <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
@@ -912,12 +934,13 @@
           </button>
         </div>
         <div class="hint">De opname blijft volledig lokaal in je browser.</div>
+        <div class="backup-row"><label class="inline-check" title="Bewaart de opname tijdens het opnemen in de browseropslag van dit apparaat, zodat je hem kunt herstellen als het tabblad vastloopt of per ongeluk wordt gesloten. Wordt gewist als je de opname verwijdert, een nieuwe start of na 7 dagen."><input type="checkbox" id="backupCheck"> Opname tussentijds op dit apparaat bewaren (herstel na vastlopen)</label></div>
         <div class="screen-rec" id="screenRecWrap">
           <button class="btn-secondary" id="screenRecBtn">
             <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
             Teams- of online gesprek opnemen
           </button>
-          <div class="hint" style="margin-top:8px;">Neemt het geluid van de klant (gedeeld tabblad of scherm) en je eigen microfoon samen op. Kies in Chrome of Edge het Teams-tabblad of het scherm en zet <strong>"Ook geluid delen"</strong> aan. Alleen geluid wordt bewaard, geen beeld.</div>
+          <div class="hint" style="margin-top:8px;">Neemt het geluid van de klant (gedeeld tabblad of scherm) en je eigen microfoon op, in aparte kanalen: zo kan het uitschrijven <strong>Adviseur</strong> en <strong>Klant</strong> automatisch scheiden. Kies in Chrome of Edge het Teams-tabblad of het scherm en zet <strong>"Ook geluid delen"</strong> aan. Gebruik bij voorkeur een headset; via speakers komt de klant ook op je microfoon. Alleen geluid wordt bewaard, geen beeld.</div>
         </div>
       </div>
 
@@ -942,10 +965,12 @@
               <option value="Xenova/whisper-tiny">Snel: tiny (± 40 MB)</option>
               <option value="Xenova/whisper-base" selected>Standaard: base (± 80 MB)</option>
               <option value="Xenova/whisper-small">Nauwkeurig: small (± 250 MB)</option>
+              <option value="onnx-community/whisper-large-v3-turbo" data-gpu="1">Beste kwaliteit: large-v3-turbo (± 800 MB, grafische kaart)</option>
             </select>
             <button class="btn-primary btn-sm" id="wBtn">Uitschrijven</button>
           </div>
           <div class="hint" style="margin-top:6px;">Met het spraakmodel Whisper, in je browser. Het model wordt eenmalig gedownload (Hugging Face) en daarna bewaard; de audio verlaat je apparaat niet. Duurt ongeveer 0,3 tot 2 keer de gespreksduur, afhankelijk van je computer. Taal: zoals ingesteld bij Live transcriberen.</div>
+          <div class="hint" id="wStereoHint" style="display:none; margin-top:6px;">Opname van een online gesprek: adviseur (je microfoon) en klant (gedeeld geluid) worden apart uitgeschreven en gelabeld.</div>
         </div>
       </div>
     </div>
@@ -973,6 +998,7 @@
             <button data-spk="" class="on">geen</button><button data-spk="Adviseur">Adviseur</button><button data-spk="Klant">Klant</button><button data-spk="Partner">Partner</button>
           </span>
         </div>
+        <div class="hint live-note">Live transcriberen hoort alleen de standaardmicrofoon van je computer, niet het geluid van Teams of een ander online gesprek. Bij een online gesprek: gebruik <strong>Opnemen → Teams- of online gesprek</strong> en daarna <strong>Uitschrijven</strong>.</div>
         <div class="record-area" style="padding: 16px 0;">
           <div class="mic-circle" id="liveMicCircle">
             <svg class="mic-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
@@ -1017,6 +1043,7 @@
           <option value="Xenova/whisper-tiny">Snel: tiny (± 40 MB)</option>
           <option value="Xenova/whisper-base" selected>Standaard: base (± 80 MB)</option>
           <option value="Xenova/whisper-small">Nauwkeurig: small (± 250 MB)</option>
+          <option value="onnx-community/whisper-large-v3-turbo" data-gpu="1">Beste kwaliteit: large-v3-turbo (± 800 MB, grafische kaart)</option>
         </select></div>
       <div class="divider"><div class="line"></div><div class="text">of plak handmatig</div><div class="line"></div></div>
       <label for="transcriptText">Transcriptie</label>
@@ -1295,12 +1322,12 @@
         <div class="dp-wrap">
           <table class="dp-table">
             <tr><th>Functie</th><th>Verwerking</th><th>Opslag</th></tr>
-            <tr><td>Opnemen (audio)</td><td>In je browser</td><td>Alleen in het geheugen, tot jij downloadt</td></tr>
+            <tr><td>Opnemen (audio)</td><td>In je browser</td><td>Alleen in het geheugen, tot jij downloadt. Met "tussentijds bewaren" aan ook in de browseropslag van dit apparaat, maximaal 7 dagen</td></tr>
             <tr><td>Live transcriberen, inspreken</td><td>Spraakdienst van Google (via Chrome/Edge)</td><td>Tekst in je browser; audioverwerking valt onder de voorwaarden van Google</td></tr>
             <tr><td>Bestand inlezen, checklist, herkenning, verslag</td><td>In je browser</td><td>In het geheugen; op dit apparaat alleen als "onthouden" aanstaat</td></tr>
             <tr><td>Concept-klantmail, agenda, Teams-chat</td><td>Je eigen Gmail, Outlook of Teams (de tekst gaat mee in de link)</td><td>Pas opgeslagen of verstuurd als jij dat daar doet; valt onder je eigen account</td></tr>
-            <tr><td>Documenten inlezen</td><td>In je browser; de pdf-lezer (pdf.js) komt van cdnjs</td><td>Niet opgeslagen; weg bij sluiten van het tabblad</td></tr>
-            <tr><td>Opname of audiobestand uitschrijven (Whisper)</td><td>In je browser; het spraakmodel wordt eenmalig gedownload van Hugging Face, de bibliotheek van jsDelivr</td><td>Audio en tekst blijven op je apparaat; model in de browsercache</td></tr>
+            <tr><td>Documenten inlezen</td><td>In je browser, met de pdf-lezer (pdf.js) van deze website zelf</td><td>Niet opgeslagen; weg bij sluiten van het tabblad</td></tr>
+            <tr><td>Opname of audiobestand uitschrijven (Whisper)</td><td>In je browser; het spraakmodel wordt eenmalig gedownload van Hugging Face, de bibliotheek komt van deze website</td><td>Audio en tekst blijven op je apparaat; model in de browsercache</td></tr>
             <tr><td>Teams- of online gesprek opnemen</td><td>In je browser (gedeeld tabblad + microfoon)</td><td>Alleen in het geheugen, tot jij downloadt</td></tr>
             <tr><td>Zelfcontrolepakket</td><td>Downloads op je apparaat; Claude.ai alleen als jij uploadt</td><td>Volgens je Claude-account en de voorwaarden van Anthropic</td></tr>
             <tr><td>Website zelf</td><td>GitHub Pages levert alleen de pagina</td><td>Er wordt geen ingevoerde informatie naar een server gestuurd</td></tr>
@@ -1473,7 +1500,7 @@
 </main>
 
 <script>
-  let mediaRecorder = null, audioChunks = [], audioBlob = null, audioUrl = null;
+  let mediaRecorder = null, audioChunks = [], audioBlob = null, audioUrl = null, audioStereo = false;
   let timerInterval = null, seconds = 0, isRecording = false, isPaused = false;
   let recognition = null, isListening = false, finalTranscript = '';
   let activeTab = 'record';
@@ -1539,6 +1566,7 @@
         if (result.state === 'granted') {
           setMicStatus('ready');
           showBanner('success', 'Microfoon klaar voor gebruik', 'Je kunt nu opnemen of live transcriberen.');
+          refreshMicList();
           setTimeout(hideBanner, 3000);
           showStartButton();
         } else if (result.state === 'denied') {
@@ -1551,6 +1579,7 @@
           if (result.state === 'granted') {
             setMicStatus('ready');
             showBanner('success', 'Microfoon toegestaan', 'Je kunt nu opnemen.');
+            refreshMicList();
             setTimeout(hideBanner, 3000);
             showStartButton();
           }
@@ -1568,6 +1597,7 @@
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach(t => t.stop());
       setMicStatus('ready');
+      refreshMicList();
       showBanner('success', 'Microfoon toegestaan', 'Je kunt nu opnemen of live transcriberen.');
       setTimeout(hideBanner, 3000);
       showStartButton();
@@ -1590,6 +1620,7 @@
 
   requestBtn.addEventListener('click', requestMicPermission);
 
+  let liveNetRetries = 0, liveRestartDelay = 0;
   function initSpeechRecognition() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { liveSupported.style.display = 'none'; liveUnsupported.style.display = 'flex'; return false; }
@@ -1598,7 +1629,7 @@
     recognition.interimResults = true;
     recognition.lang = liveLanguage.value;
     recognition.onstart = () => {
-      isListening = true;
+      isListening = true; syncWakeLock();
       liveMicCircle.classList.add('listening');
       liveStatusIndicator.style.display = 'block';
       startLiveBtn.style.display = 'none';
@@ -1606,6 +1637,7 @@
       clearLiveBtn.style.display = 'inline-flex';
     };
     recognition.onresult = (event) => {
+      liveNetRetries = 0;
       let interim = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const t = event.results[i][0].transcript;
@@ -1631,11 +1663,30 @@
       updateLiveCharCount(); updateButtons();
     };
     recognition.onerror = (event) => {
-      if (event.error === 'not-allowed') { showStatus('error', '<div>Microfoontoegang geweigerd.</div>'); stopLiveTranscription(); }
-      else if (event.error === 'network') { showStatus('error', '<div>Netwerkfout.</div>'); stopLiveTranscription(); }
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') { showStatus('error', '<div>Microfoontoegang geweigerd.</div>'); stopLiveTranscription(); }
+      else if (event.error === 'audio-capture') { showStatus('error', '<div>Geen microfoon beschikbaar voor live transcriberen. Controleer de standaardmicrofoon van je computer.</div>'); stopLiveTranscription(); }
+      else if (event.error === 'network') {
+        if (isListening && liveNetRetries < 6) {
+          liveNetRetries++; liveRestartDelay = Math.min(8000, 1000 * liveNetRetries);
+          showStatus('info', '<div>Verbinding met de spraakdienst even weg, opnieuw verbinden (poging ' + liveNetRetries + ')…</div>');
+        } else { showStatus('error', '<div>Geen verbinding met de spraakdienst. Controleer je internetverbinding en start opnieuw. Tip: gebruik <strong>Opnemen</strong> en daarna <strong>Uitschrijven</strong>; dat werkt zonder internet.</div>'); stopLiveTranscription(); }
+      }
     };
     recognition.onend = () => {
       if (isListening) {
+        const delay = liveRestartDelay; liveRestartDelay = 0;
+        const restart = () => {
+          if (!isListening) return;
+          try { recognition.start(); }
+          catch (e) {
+            isListening = false; syncWakeLock();
+            liveMicCircle.classList.remove('listening');
+            liveStatusIndicator.style.display = 'none';
+            startLiveBtn.style.display = 'inline-flex';
+            stopLiveBtn.style.display = 'none';
+          }
+        };
+        if (delay) { setTimeout(restart, delay); return; }
         try { recognition.start(); }
         catch (e) {
           isListening = false;
@@ -1670,7 +1721,7 @@
   }
 
   function stopLiveTranscription() {
-    isListening = false;
+    isListening = false; liveNetRetries = 0; syncWakeLock();
     if (liveStartedAt) { liveAccumMs += Date.now() - liveStartedAt; liveStartedAt = null; }
     clearInterval(topicTimer);
     setTimeout(() => { refreshTopics(); notifyMissing(); }, 50);
@@ -2204,7 +2255,9 @@
   let checklistState = {};   // itemId -> 'done' | 'warn' | 'na'
   let verslagState = {};
   let consentAt = null;
-  let suggestions = {};
+  let suggestions = {}, deferred = {};
+  // Zinnen waarin een onderwerp wordt doorgeschoven: dan telt het trefwoord niet als besproken
+  const DEFER_RE = /(volgende keer|een andere keer|(?:komen|kom|kunnen) we (?:nog |later )*(?:op )?terug|later (?:nog )?op terug|nog niet (?:besproken|aan bod|behandeld|over gehad)|niet aan toe gekomen|bewaren we voor|parkeren we|laten we (?:dat|die|het|dit) (?:nu )?(?:even )?(?:rusten|liggen|zitten)|in een (?:volgend|later) gesprek|schuiven we door)/i;
 
   function keyFor(name) { return 'checklist_' + (name || 'default'); }
   function readStore(key) {
@@ -2255,6 +2308,7 @@
 
   function wipeStored() {
     try { Object.keys(localStorage).filter(k => k.startsWith('checklist_') || k === 'og_office').forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    if (typeof bkClear === 'function') bkClear();
     showStatus('success', '<div>Lokaal opgeslagen checklists, verslagen en kantoorgegevens zijn van dit apparaat gewist.</div>');
   }
   rememberCheck.addEventListener('change', () => {
@@ -2327,15 +2381,19 @@
     return (start > 0 ? '…' : '') + t.slice(start, end).trim() + (end < t.length ? '…' : '');
   }
   function analyseTranscript() {
-    suggestions = {};
+    suggestions = {}; deferred = {};
     const text = getCurrentTranscriptText();
     if (!text) return 0;
     const segs = segmentTranscript(text);
     CHECKLIST.forEach(g => g.items.forEach((it, idx) => {
       if (!it.re) return;
+      const id = g.id + '_' + idx;
       for (const s of segs) {
         const m = it.re.exec(s.text);
-        if (m) { suggestions[g.id + '_' + idx] = { ts: s.ts, snippet: makeSnippet(s.text, m.index, m[0].length) }; break; }
+        if (!m) continue;
+        const hit = { ts: s.ts, snippet: makeSnippet(s.text, m.index, m[0].length) };
+        if (DEFER_RE.test(s.text)) { if (!deferred[id]) deferred[id] = hit; continue; }
+        suggestions[id] = hit; delete deferred[id]; break;
       }
     }));
     return Object.keys(suggestions).length;
@@ -2369,7 +2427,7 @@
           ${group.items.map((item, idx) => {
             const id = group.id + '_' + idx;
             const status = checklistState[id] || '';
-            const sg = suggestions[id];
+            const sg = suggestions[id], dg = !sg && deferred[id];
             if (sg) { visibleSuggest++; if (!status) openSuggest++; }
             return `
               <div class="checklist-item ${status ? 'status-' + status : ''}" data-id="${id}">
@@ -2378,7 +2436,7 @@
                   <button class="status-btn warn ${status === 'warn' ? 'active' : ''}" data-id="${id}" data-status="warn" title="Aandacht nodig">⚠</button>
                   <button class="status-btn na ${status === 'na' ? 'active' : ''}" data-id="${id}" data-status="na" title="Niet van toepassing">—</button>
                 </div>
-                <div class="checklist-label">${escapeHtml(item.t)}${sg ? `<div class="cl-suggest">${sg.ts ? '<span class="ts">[' + sg.ts + ']</span>' : '💬 '}${escapeHtml(sg.snippet)}</div>` : ''}</div>
+                <div class="checklist-label">${escapeHtml(item.t)}${sg ? `<div class="cl-suggest">${sg.ts ? '<span class="ts">[' + sg.ts + ']</span>' : '💬 '}${escapeHtml(sg.snippet)}</div>` : ''}${dg ? `<div class="cl-suggest defer" title="Genoemd, maar lijkt doorgeschoven naar later. Telt niet als besproken.">⏭ Uitgesteld? ${dg.ts ? '<span class="ts">[' + dg.ts + ']</span> ' : ''}${escapeHtml(dg.snippet)}</div>` : ''}</div>
               </div>`;
           }).join('')}
         </div>`;
@@ -2516,30 +2574,212 @@
     });
   });
 
+  // ---------- Microfoon kiezen ----------
+  const micSelect = document.getElementById('micSelect'), micPickWrap = document.getElementById('micPickWrap');
+  let micDeviceId = '';
+  function micConstraints() {
+    const a = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    if (micDeviceId) a.deviceId = { exact: micDeviceId };
+    return { audio: a };
+  }
+  async function getMicStream() {
+    try { return await navigator.mediaDevices.getUserMedia(micConstraints()); }
+    catch (e) {
+      if (micDeviceId && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) {
+        micDeviceId = ''; micSelect.value = '';
+        showStatus('info', '<div>De gekozen microfoon is niet meer beschikbaar; de standaardmicrofoon wordt gebruikt.</div>');
+        return navigator.mediaDevices.getUserMedia(micConstraints());
+      }
+      throw e;
+    }
+  }
+  async function refreshMicList() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    let devs = [];
+    try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'); } catch (e) { return; }
+    const named = devs.filter(d => d.label && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications');
+    if (!named.length) { micPickWrap.style.display = 'none'; return; }
+    micSelect.innerHTML = '<option value="">Standaard van het systeem</option>' + named.map(d => '<option value="' + escapeHtmlAttr(d.deviceId) + '">' + escapeHtml(d.label) + '</option>').join('');
+    if ([...micSelect.options].some(o => o.value === micDeviceId)) micSelect.value = micDeviceId; else micDeviceId = '';
+    micPickWrap.style.display = isRecording ? 'none' : 'flex';
+  }
+  micSelect.addEventListener('change', () => { micDeviceId = micSelect.value; });
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', refreshMicList);
+
+  // ---------- Geluidsniveau tijdens opnemen ----------
+  const levelWrap = document.getElementById('levelWrap'), levelBar = document.getElementById('levelBar'), levelWarn = document.getElementById('levelWarn');
+  let meter = null;
+  function startMeter(stream) {
+    stopMeter();
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const an = ctx.createAnalyser(); an.fftSize = 1024;
+      ctx.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.fftSize);
+      let quietSince = Date.now(), timer = null;
+      const tick = () => {
+        an.getFloatTimeDomainData(buf);
+        let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+        const rms = Math.sqrt(sum / buf.length);
+        const pct = isPaused ? 0 : Math.min(100, Math.round(Math.sqrt(rms) * 220));
+        levelBar.style.width = pct + '%';
+        levelBar.style.background = pct > 92 ? '#dc2626' : '#16a34a';
+        if (rms > 0.008 || isPaused) quietSince = Date.now();
+        levelWarn.style.display = Date.now() - quietSince > 15000 ? 'block' : 'none';
+      };
+      timer = setInterval(tick, 100);
+      levelWrap.style.display = 'block';
+      meter = { stop: () => { clearInterval(timer); try { ctx.close(); } catch (e) {} levelWrap.style.display = 'none'; levelWarn.style.display = 'none'; levelBar.style.width = '0'; } };
+    } catch (e) { meter = null; }
+  }
+  function stopMeter() { if (meter) { meter.stop(); meter = null; } }
+
+  // ---------- Scherm wakker houden tijdens opnemen, live transcriberen en uitschrijven ----------
+  let wakeLock = null;
+  function syncWakeLock() {
+    const need = isRecording || isListening || (typeof wBusy !== 'undefined' && wBusy);
+    if (need && !wakeLock && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+      wakeLock = 'pending';
+      navigator.wakeLock.request('screen').then(l => {
+        wakeLock = l;
+        l.addEventListener('release', () => { if (wakeLock === l) wakeLock = null; });
+        if (!(isRecording || isListening || wBusy)) { l.release().catch(() => {}); wakeLock = null; }
+      }).catch(() => { wakeLock = null; });
+    } else if (!need && wakeLock && wakeLock !== 'pending') { wakeLock.release().catch(() => {}); wakeLock = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncWakeLock(); });
+
+  // ---------- Waarschuwen bij sluiten ----------
+  window.addEventListener('beforeunload', e => {
+    const busy = isRecording || isListening || wBusy;
+    const content = audioBlob !== null || !!getCurrentTranscriptText();
+    if (busy || content) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  // ---------- Tussentijds bewaren (opt-in, IndexedDB) ----------
+  const backupCheck = document.getElementById('backupCheck');
+  const restoreBar = document.getElementById('restoreBar'), restoreText = document.getElementById('restoreText');
+  const BK_MAX_DAYS = 7;
+  try { backupCheck.checked = localStorage.getItem('og_backup') === '1'; } catch (e) {}
+  backupCheck.addEventListener('change', () => {
+    try { localStorage.setItem('og_backup', backupCheck.checked ? '1' : '0'); } catch (e) {}
+    if (!backupCheck.checked) bkClear();
+  });
+  let bkDbP = null, bkActive = false, bkMeta = null;
+  function bkDb() {
+    if (!window.indexedDB) return Promise.reject(new Error('geen IndexedDB'));
+    if (!bkDbP) bkDbP = new Promise((res, rej) => {
+      const r = indexedDB.open('og_backup', 1);
+      r.onupgradeneeded = () => { const db = r.result; db.createObjectStore('meta'); db.createObjectStore('chunks', { autoIncrement: true }); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => { bkDbP = null; rej(r.error); };
+    });
+    return bkDbP;
+  }
+  function bkTx(stores, mode, fn) {
+    return bkDb().then(db => new Promise((res, rej) => {
+      const tx = db.transaction(stores, mode); let out;
+      Promise.resolve(fn(tx)).then(v => { out = v; });
+      tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    }));
+  }
+  function reqP(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+  function bkClear() {
+    bkActive = false; bkMeta = null;
+    restoreBar.style.display = 'none';
+    return bkTx(['meta', 'chunks'], 'readwrite', tx => { tx.objectStore('meta').clear(); tx.objectStore('chunks').clear(); }).catch(() => {});
+  }
+  function bkStart(mime, stereo) {
+    bkActive = false;
+    if (!backupCheck.checked) { bkClear(); return; }
+    bkMeta = { startedAt: Date.now(), mime, stereo: !!stereo, seconds: 0, customer: customerName.value.trim(), done: false };
+    bkActive = true;
+    bkTx(['meta', 'chunks'], 'readwrite', tx => { tx.objectStore('chunks').clear(); tx.objectStore('meta').put(bkMeta, 'current'); })
+      .catch(() => { bkActive = false; showStatus('info', '<div>Tussentijds bewaren lukt niet in deze browser; de opname gaat gewoon door.</div>'); });
+  }
+  function bkAdd(blob) {
+    if (!bkActive) return;
+    bkMeta.seconds = seconds;
+    bkTx(['meta', 'chunks'], 'readwrite', tx => { tx.objectStore('chunks').add(blob); tx.objectStore('meta').put(bkMeta, 'current'); }).catch(() => {});
+  }
+  function bkFinish() {
+    if (!bkActive) return;
+    bkMeta.seconds = seconds; bkMeta.done = true;
+    bkTx(['meta'], 'readwrite', tx => { tx.objectStore('meta').put(bkMeta, 'current'); }).catch(() => {});
+  }
+  function showRecording(blob, secs, stereo) {
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+    audioBlob = blob; audioStereo = !!stereo; seconds = secs || 0;
+    audioUrl = URL.createObjectURL(audioBlob);
+    audioPlayer.src = audioUrl;
+    previewMeta.textContent = 'Duur: ' + formatTime(seconds) + (audioStereo ? ' · adviseur en klant in aparte kanalen' : '');
+    document.getElementById('wStereoHint').style.display = audioStereo ? 'block' : 'none';
+    recordView.style.display = 'none';
+    previewView.style.display = 'block';
+    updateButtons();
+  }
+  async function bkCheckOnLoad() {
+    if (!window.indexedDB) return;
+    try {
+      if (indexedDB.databases) { const list = await indexedDB.databases(); if (!list.some(d => d.name === 'og_backup')) return; }
+      const meta = await bkTx(['meta'], 'readonly', tx => reqP(tx.objectStore('meta').get('current')));
+      if (!meta) return;
+      if (Date.now() - meta.startedAt > BK_MAX_DAYS * 86400000) { bkClear(); return; }
+      restoreText.textContent = 'Opname van ' + new Date(meta.startedAt).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' }) +
+        (meta.customer ? ' (' + meta.customer + ')' : '') + ', ± ' + formatTime(meta.seconds || 0) +
+        (meta.done ? '.' : ', niet netjes afgesloten.') + ' Wordt na ' + BK_MAX_DAYS + ' dagen automatisch gewist.';
+      restoreBar.style.display = 'flex';
+      document.getElementById('restoreBtn').onclick = async () => {
+        try {
+          const chunks = await bkTx(['chunks'], 'readonly', tx => reqP(tx.objectStore('chunks').getAll()));
+          if (!chunks || !chunks.length) { showStatus('error', '<div>De bewaarde opname is leeg.</div>'); bkClear(); return; }
+          showRecording(new Blob(chunks, { type: meta.mime || 'audio/webm' }), meta.seconds, meta.stereo);
+          if (meta.customer && !customerName.value.trim()) { customerName.value = meta.customer; customerName.dispatchEvent(new Event('input')); }
+          restoreBar.style.display = 'none';
+          showStatus('success', '<div>Opname hersteld. Hij blijft op dit apparaat bewaard tot je hem verwijdert of een nieuwe opname start.</div>');
+        } catch (e) { showStatus('error', '<div>Herstellen mislukt: ' + escapeHtml(e.message || String(e)) + '</div>'); }
+      };
+      document.getElementById('restoreDelBtn').onclick = () => { if (confirm('Bewaarde opname van dit apparaat verwijderen?')) bkClear(); };
+    } catch (e) {}
+  }
+
   let recCleanup = null;
-  function beginRecording(stream, cleanup) {
+  function pickMime() {
+    const opts = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4'];
+    if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+    return opts.find(m => MediaRecorder.isTypeSupported(m)) || '';
+  }
+  function beginRecording(stream, cleanup, opts) {
+    opts = opts || {};
     audioChunks = [];
     recCleanup = cleanup || null;
-    let mimeType = 'audio/webm';
-    if (!MediaRecorder.isTypeSupported(mimeType)) { mimeType = 'audio/mp4'; if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = ''; }
-    mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    const mimeType = pickMime();
+    const recOpts = { audioBitsPerSecond: opts.stereo ? 96000 : 48000 };
+    if (mimeType) recOpts.mimeType = mimeType;
+    try { mediaRecorder = new MediaRecorder(stream, recOpts); }
+    catch (e) { mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream); }
+    const stereo = !!opts.stereo;
+    bkStart(mediaRecorder.mimeType || mimeType || 'audio/webm', stereo);
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) { audioChunks.push(e.data); bkAdd(e.data); } };
     mediaRecorder.onstop = () => {
-      audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-      audioUrl = URL.createObjectURL(audioBlob);
-      audioPlayer.src = audioUrl;
-      previewMeta.textContent = 'Duur: ' + formatTime(seconds);
-      recordView.style.display = 'none';
-      previewView.style.display = 'block';
+      stopMeter();
       stream.getTracks().forEach(t => t.stop());
       if (recCleanup) { try { recCleanup(); } catch (e) {} recCleanup = null; }
+      showRecording(new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' }), seconds, stereo);
+      bkFinish(); backupCheck.disabled = false;
       setMicStatus('ready');
-      updateButtons();
+      syncWakeLock();
+      refreshMicList();
     };
     mediaRecorder.start(1000);
     isRecording = true; isPaused = false; seconds = 0;
     timerEl.textContent = '00:00';
     setMicStatus('recording');
+    micPickWrap.style.display = 'none'; backupCheck.disabled = true;
+    startMeter(stream);
+    syncWakeLock();
     hideBanner();
     timerInterval = setInterval(() => { seconds++; timerEl.textContent = formatTime(seconds); }, 1000);
     renderRecordControls();
@@ -2556,7 +2796,7 @@
   startBtn.addEventListener('click', async () => {
     if (!ensureConsent()) return;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await getMicStream();
       beginRecording(stream);
     } catch (err) { handlePermissionError(err); }
   });
@@ -2579,20 +2819,33 @@
       showStatus('error', '<div>Er wordt geen geluid gedeeld. Kies het Teams-tabblad of het scherm en zet <strong>"Ook geluid delen"</strong> aan. Op Mac kan Chrome alleen het geluid van een tabblad delen: gebruik dan Teams in de browser.</div>');
       return;
     }
-    try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    try { mic = await getMicStream(); }
     catch (e) { showStatus('info', '<div>Geen microfoon: alleen het geluid van het gedeelde gesprek wordt opgenomen.</div>'); }
     const AC = window.AudioContext || window.webkitAudioContext;
     ac = new AC();
+    if (ac.state === 'suspended') { try { await ac.resume(); } catch (e) {} }
+    // Stereo: links = adviseur (microfoon), rechts = klant (gedeeld geluid). Elk kanaal met compressor, zodat beide even luid zijn.
     const dest = ac.createMediaStreamDestination();
-    ac.createMediaStreamSource(new MediaStream(disp.getAudioTracks())).connect(dest);
-    if (mic) ac.createMediaStreamSource(mic).connect(dest);
+    dest.channelCount = 2;
+    const merger = ac.createChannelMerger(2);
+    const leveler = gain => {
+      const c = ac.createDynamicsCompressor();
+      c.threshold.value = -30; c.knee.value = 20; c.ratio.value = 4; c.attack.value = 0.005; c.release.value = 0.25;
+      const g = ac.createGain(); g.gain.value = gain; c.connect(g);
+      return { input: c, output: g };
+    };
+    const tabLv = leveler(1.4);
+    ac.createMediaStreamSource(new MediaStream(disp.getAudioTracks())).connect(tabLv.input);
+    tabLv.output.connect(merger, 0, 1);
+    if (mic) { const micLv = leveler(1.0); ac.createMediaStreamSource(mic).connect(micLv.input); micLv.output.connect(merger, 0, 0); }
+    merger.connect(dest);
     const vt = disp.getVideoTracks()[0];
     if (vt) vt.addEventListener('ended', stopRecording);
     beginRecording(dest.stream, () => {
       disp.getTracks().forEach(t => t.stop());
       if (mic) mic.getTracks().forEach(t => t.stop());
       ac.close();
-    });
+    }, { stereo: true });
   });
 
   function renderRecordControls() {
@@ -2621,7 +2874,10 @@
 
   deleteBtn.addEventListener('click', () => {
     if (audioUrl) URL.revokeObjectURL(audioUrl);
-    audioBlob = null; audioUrl = null; seconds = 0;
+    audioBlob = null; audioUrl = null; seconds = 0; audioStereo = false;
+    document.getElementById('wStereoHint').style.display = 'none';
+    bkClear();
+    refreshMicList();
     timerEl.textContent = '00:00';
     previewView.style.display = 'none';
     recordView.style.display = 'block';
@@ -3821,35 +4077,73 @@ ${body}
   const wModel2 = document.getElementById('wModel2');
   wModel.addEventListener('change', () => { wModel2.value = wModel.value; });
   wModel2.addEventListener('change', () => { wModel.value = wModel2.value; });
+  (async () => {
+    let gpu = false;
+    try { gpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) {}
+    if (!gpu) [wModel, wModel2].forEach(sel => [...sel.options].forEach(o => { if (o.dataset.gpu) { o.disabled = true; o.textContent += ' (niet beschikbaar op dit apparaat)'; } }));
+  })();
+  bkCheckOnLoad();
   const wFloat = document.getElementById('wFloat'), wTitle = document.getElementById('wTitle'), wText = document.getElementById('wText');
   const wBar = document.getElementById('wBar'), wEta = document.getElementById('wEta');
   const W_SRC = `
-import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
+import { pipeline, env } from '__VENDOR__transformers.min.js';
 env.allowLocalModels = false;
+env.backends.onnx.wasm.wasmPaths = '__VENDOR__';
 let asr = null, cur = null, device = 'wasm';
+// Zinnen die Whisper bij stilte of ruis verzint (bekend uit ondertitel-trainingsdata)
+const HALLU = /^(ondertitel(d|ing)\\b.*|.*\\bamara\\.org\\b.*|.*\\bondertitels? (door|van)\\b.*|bedankt voor het (kijken|luisteren)( en tot de volgende keer)?|tot de volgende (keer|video)|vergeet niet (te )?abonneren.*|abonneer (je|op).*|thanks for watching|thank you for watching|subtitles by.*|www\\.[a-z0-9.-]+\\.[a-z]+|\\.+|…+|-+)$/i;
+function isNoise(t) {
+  const c = t.replace(/[\\s.,!?…"'-]+$/g, '').replace(/^[\\s"'-]+/g, '').trim();
+  if (!c) return true;
+  if (/^\\[.*\\]$|^\\(.*\\)$|^\\*.*\\*$|^♪/.test(c)) return true;
+  if (HALLU.test(c)) return true;
+  const w = c.toLowerCase().split(/\\s+/);
+  if (w.length >= 8 && new Set(w).size / w.length < 0.2) return true; // herhaal-lus ("ja ja ja ja ...")
+  return false;
+}
 self.onmessage = async (e) => {
   const { audio, model, language } = e.data;
   try {
     if (!asr || cur !== model) {
       try { if (self.navigator && navigator.gpu && await navigator.gpu.requestAdapter()) device = 'webgpu'; } catch (_) { device = 'wasm'; }
+      const big = /large/.test(model);
       const opts = { device, progress_callback: p => self.postMessage({ type: 'load', p }) };
-      opts.dtype = device === 'webgpu' ? { encoder_model: 'fp32', decoder_model_merged: 'q4' } : 'q8';
+      opts.dtype = device === 'webgpu' ? { encoder_model: big ? 'q4' : 'fp32', decoder_model_merged: 'q4' } : 'q8';
       try { asr = await pipeline('automatic-speech-recognition', model, opts); }
-      catch (err) { device = 'wasm'; asr = await pipeline('automatic-speech-recognition', model, { device: 'wasm', dtype: 'q8', progress_callback: opts.progress_callback }); }
+      catch (err) {
+        if (big) throw new Error('het grote model werkt alleen met een grafische kaart (WebGPU)');
+        device = 'wasm'; asr = await pipeline('automatic-speech-recognition', model, { device: 'wasm', dtype: 'q8', progress_callback: opts.progress_callback });
+      }
       cur = model;
     }
-    const SR = 16000, WIN = 30 * SR, n = Math.ceil(audio.length / WIN);
+    // Vensters van 30 s die 8 s overlappen, zodat woorden op de grens niet wegvallen
+    const SR = 16000, WIN = 30 * SR, STEP = 22 * SR;
+    const n = audio.length <= WIN ? 1 : Math.ceil((audio.length - WIN) / STEP) + 1;
     self.postMessage({ type: 'start', n, device });
+    let keepFrom = 0;
     for (let i = 0; i < n; i++) {
-      const part = audio.subarray(i * WIN, Math.min(audio.length, (i + 1) * WIN));
+      const off = i * STEP, last = i === n - 1;
+      const part = audio.subarray(off, Math.min(audio.length, off + WIN));
+      const offS = off / SR, dur = part.length / SR;
       let rms = 0; for (let k = 0; k < part.length; k += 160) rms += part[k] * part[k];
       rms = Math.sqrt(rms / Math.max(1, part.length / 160));
       let chunks = [];
       if (rms > 0.002) {
-        const out = await asr(part, { language, task: 'transcribe', return_timestamps: true });
-        chunks = (out.chunks && out.chunks.length ? out.chunks : [{ text: out.text, timestamp: [0, part.length / SR] }])
-          .map(c => ({ text: (c.text || '').trim(), start: i * 30 + ((c.timestamp && c.timestamp[0]) || 0) }))
-          .filter(c => c.text && !/^\\[.*\\]$|^\\(.*\\)$|^\\*.*\\*$|^♪/.test(c.text));
+        // Stilte aan het begin overslaan: Whisper zet het eerste stuk anders vaak op 0:00
+        let lead = 0;
+        for (let k = 0; k < part.length; k += 160) { if (Math.abs(part[k]) > 0.02) { lead = Math.max(0, k / SR - 0.4); break; } }
+        if (lead > dur - 1) lead = 0;
+        const out = await asr(part.subarray(Math.round(lead * SR)), { language, task: 'transcribe', return_timestamps: true });
+        let cs = (out.chunks && out.chunks.length ? out.chunks : [{ text: out.text, timestamp: [0, dur - lead] }]).map(c => {
+          const t0 = lead + ((c.timestamp && c.timestamp[0]) || 0), t1 = c.timestamp && c.timestamp[1] != null ? lead + c.timestamp[1] : null;
+          return { text: (c.text || '').trim(), rel: t0, start: offS + t0, end: offS + (t1 == null ? dur : Math.min(t1, dur)), open: t1 == null || t1 >= dur - 0.5 };
+        });
+        // Een afgekapt laatste stuk in de overlap laten we over aan het volgende venster
+        if (!last) cs = cs.filter(c => !(c.open && c.rel >= STEP / SR));
+        // Wat het vorige venster al had, niet nog een keer
+        cs = cs.filter(c => c.start >= keepFrom - 0.3 || (c.end - keepFrom) > (c.end - c.start) * 0.6);
+        cs.forEach(c => { if (c.end > keepFrom) keepFrom = c.end; });
+        chunks = cs.filter(c => !isNoise(c.text)).map(c => ({ text: c.text, start: c.start }));
       }
       self.postMessage({ type: 'chunk', i, n, chunks });
     }
@@ -3864,32 +4158,56 @@ self.onmessage = async (e) => {
   }
   document.getElementById('wCancel').addEventListener('click', () => {
     if (wWorker) { wWorker.terminate(); wWorker = null; }
-    wBusy = false; wFloat.style.display = 'none';
+    wBusy = false; syncWakeLock(); wFloat.style.display = 'none';
     showStatus('info', '<div>Uitschrijven gestopt. Het deel dat al klaar was staat bij "Bestand inlezen".</div>');
   });
-  async function decodeTo16k(blob) {
+  // Geeft één spoor terug, of bij split=true en een stereo-opname twee sporen (links adviseur, rechts klant)
+  async function decodeTo16k(blob, split) {
     const AC = window.AudioContext || window.webkitAudioContext;
     const ctx = new AC();
     const ab = await ctx.decodeAudioData(await blob.arrayBuffer());
     ctx.close();
-    const off = new OfflineAudioContext(1, Math.ceil(ab.duration * 16000), 16000);
-    const src = off.createBufferSource(); src.buffer = ab; src.connect(off.destination); src.start();
-    const rendered = await off.startRendering();
-    return rendered.getChannelData(0);
+    const len = Math.ceil(ab.duration * 16000);
+    const render = async ch => {
+      const off = new OfflineAudioContext(1, len, 16000);
+      const src = off.createBufferSource(); src.buffer = ab;
+      if (ch == null) src.connect(off.destination);
+      else { const sp = off.createChannelSplitter(ab.numberOfChannels); src.connect(sp); sp.connect(off.destination, ch); }
+      src.start();
+      return (await off.startRendering()).getChannelData(0);
+    };
+    if (split && ab.numberOfChannels >= 2) return [await render(0), await render(1)];
+    return [await render(null)];
+  }
+  function wordsOf(t) { return t.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean); }
+  // Via speakers komt de klant ook op de microfoon: dubbele regels bij de adviseur weghalen
+  function dropEcho(items) {
+    const klant = items.filter(x => x.who === 'Klant').map(x => ({ x, w: new Set(wordsOf(x.text)) }));
+    return items.filter(x => {
+      if (x.who !== 'Adviseur') return true;
+      const w = wordsOf(x.text); if (w.length < 3) return true;
+      return !klant.some(k => Math.abs(k.x.start - x.start) < 6 && w.filter(t => k.w.has(t)).length / w.length >= 0.7);
+    });
   }
   async function transcribeBlob(blob, label) {
     if (wBusy) { showStatus('error', '<div>Er loopt al een uitschrijving.</div>'); return; }
     if (!window.Worker || !window.OfflineAudioContext) { showStatus('error', '<div>Deze browser ondersteunt lokaal uitschrijven niet. Gebruik een recente Chrome, Edge of Safari.</div>'); return; }
     wBusy = true;
     wShow('Uitschrijven: ' + (label || 'opname'), 'Audio voorbereiden…', 2);
-    let audio;
-    try { audio = await decodeTo16k(blob); }
-    catch (e) { wBusy = false; wFloat.style.display = 'none'; showStatus('error', '<div>Audio kon niet worden gelezen (' + escapeHtml(e.message || String(e)) + ').</div>'); return; }
-    const durSec = audio.length / 16000;
-    if (!wWorker) wWorker = new Worker(URL.createObjectURL(new Blob([W_SRC], { type: 'text/javascript' })), { type: 'module' });
-    const lines = [];
+    syncWakeLock();
+    let tracks;
+    try { tracks = await decodeTo16k(blob, blob === audioBlob && audioStereo); }
+    catch (e) { wBusy = false; syncWakeLock(); wFloat.style.display = 'none'; showStatus('error', '<div>Audio kon niet worden gelezen (' + escapeHtml(e.message || String(e)) + ').</div>'); return; }
+    const durSec = tracks[0].length / 16000;
+    const who = tracks.length === 2 ? ['Adviseur', 'Klant'] : [''];
+    if (!wWorker) wWorker = new Worker(URL.createObjectURL(new Blob([W_SRC.split('__VENDOR__').join(new URL('vendor/transformers-3.8.1/', location.href).href)], { type: 'text/javascript' })), { type: 'module' });
+    let items = [], lines = [];
     const header = transcriptText.value.trim() ? transcriptText.value.replace(/\s+$/, '') + '\n\n--- ' + (label || 'opname') + ' (Whisper) ---\n' : '';
-    let t0 = 0, loadFiles = {}, lastW = null;
+    const renderLines = () => {
+      lines = items.slice().sort((x, y) => x.start - y.start).map(c => '[' + fmtTs(c.start) + '] ' + (c.who ? c.who + ': ' : '') + c.text);
+      transcriptText.value = header + lines.join('\n');
+    };
+    let t0 = 0, loadFiles = {}, lastW = null, pass = 0;
     goTab('transcript');
     wWorker.onmessage = e => {
       const m = e.data;
@@ -3900,25 +4218,30 @@ self.onmessage = async (e) => {
         wShow('Spraakmodel laden', p.status === 'ready' ? 'Model klaar' : 'Eenmalig downloaden: ' + (p.file || '…'), avg * 0.3);
       } else if (m.type === 'start') {
         t0 = Date.now();
-        wShow('Uitschrijven: ' + (label || 'opname'), 'Bezig (' + fmtTs(durSec) + ' audio, ' + (m.device === 'webgpu' ? 'grafische kaart' : 'processor') + ')…', 30);
+        if (pass === 0) t0 = Date.now();
+        wShow('Uitschrijven: ' + (label || 'opname'), 'Bezig (' + fmtTs(durSec) + ' audio' + (who[pass] ? ', ' + who[pass].toLowerCase() : '') + ', ' + (m.device === 'webgpu' ? 'grafische kaart' : 'processor') + ')…', 30 + 70 * pass / tracks.length);
       } else if (m.type === 'chunk') {
-        m.chunks.forEach(c => { if (c.text !== lastW) lines.push('[' + fmtTs(c.start) + '] ' + c.text); lastW = c.text; });
-        transcriptText.value = header + lines.join('\n');
+        m.chunks.forEach(c => { if (c.text !== lastW) items.push({ start: c.start, who: who[pass], text: c.text }); lastW = c.text; });
+        renderLines();
         transcriptSource = 'transcript'; updateCharCount(); updateButtons();
-        const done = (m.i + 1) / m.n, el = (Date.now() - t0) / 1000;
+        const done = (pass + (m.i + 1) / m.n) / tracks.length, el = (Date.now() - t0) / 1000;
         const rest = done > 0 ? el / done - el : 0;
-        wShow('Uitschrijven: ' + (label || 'opname'), (m.i + 1) + ' van ' + m.n + ' delen klaar', 30 + done * 70, rest > 5 ? 'nog ± ' + fmtTs(rest) : '');
+        wShow('Uitschrijven: ' + (label || 'opname'), (who[pass] ? who[pass] + ': ' : '') + (m.i + 1) + ' van ' + m.n + ' delen klaar', 30 + done * 70, rest > 5 ? 'nog ± ' + fmtTs(rest) : '');
+      } else if (m.type === 'done' && pass + 1 < tracks.length) {
+        pass++; lastW = null;
+        wWorker.postMessage({ audio: tracks[pass], model: wModel.value, language: wLang() }, [tracks[pass].buffer]);
       } else if (m.type === 'done') {
-        wBusy = false; wFloat.style.display = 'none';
+        if (tracks.length === 2) { items = dropEcho(items); renderLines(); updateCharCount(); }
+        wBusy = false; syncWakeLock(); wFloat.style.display = 'none';
         refreshTopics();
         showStatus('success', '<div>Uitschrijven klaar: ' + lines.length + ' regels met tijdstempels. Controleer de tekst; Whisper kan namen en bedragen verkeerd verstaan.</div>');
         setTimeout(() => notifyMissing('Uitschrijven klaar (' + lines.length + ' regels).'), 2500);
       } else if (m.type === 'error') {
-        wBusy = false; wFloat.style.display = 'none';
+        wBusy = false; syncWakeLock(); wFloat.style.display = 'none';
         showStatus('error', '<div>Uitschrijven mislukt: ' + escapeHtml(m.message) + '. Probeer het kleinere model of een andere browser.</div>');
       }
     };
-    wWorker.postMessage({ audio, model: wModel.value, language: wLang() }, [audio.buffer]);
+    wWorker.postMessage({ audio: tracks[0], model: wModel.value, language: wLang() }, [tracks[0].buffer]);
   }
   document.getElementById('wBtn').addEventListener('click', () => {
     if (!audioBlob) { showStatus('error', '<div>Er is nog geen opname.</div>'); return; }
@@ -3934,8 +4257,8 @@ self.onmessage = async (e) => {
     if (pdfjsReady) return pdfjsReady;
     pdfjsReady = new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-      sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; res(window.pdfjsLib); };
+      sc.src = 'vendor/pdfjs-3.11.174/pdf.min.js';
+      sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs-3.11.174/pdf.worker.min.js', location.href).href; res(window.pdfjsLib); };
       sc.onerror = () => { pdfjsReady = null; rej(new Error('pdf-lezer kon niet worden geladen')); };
       document.head.appendChild(sc);
     });

@@ -36,7 +36,7 @@
 <main>
   <a class="back" href="./">← Terug naar de tool</a>
   <h1>Privacyverklaring en colofon</h1>
-  <div class="meta">Opnemen gesprek en transcriptie voor de hypotheek- en financieel adviseur · laatst bijgewerkt op 4 november 2026</div>
+  <div class="meta">Opnemen gesprek en transcriptie voor de hypotheek- en financieel adviseur · laatst bijgewerkt op 2 december 2026</div>
 
   <div class="box">
     <strong>In het kort:</strong> de tool draait volledig in je eigen browser. Er is geen account en er wordt geen ingevoerde informatie naar een server van opnemengesprek.nl gestuurd. Alleen als je zelf een dienst van een derde gebruikt (zoals live transcriberen via Google of het uploaden van het zelfcontrolepakket naar Claude.ai) gaan er gegevens naar die partij.
@@ -54,10 +54,10 @@
   <div class="wrap">
   <table>
     <tr><th>Functie</th><th>Waar verwerkt</th><th>Opslag</th></tr>
-    <tr><td>Opnemen (microfoon of online gesprek)</td><td>In je browser</td><td>Alleen in het werkgeheugen van het tabblad, tot je downloadt of het tabblad sluit</td></tr>
-    <tr><td>Opname of audiobestand uitschrijven (Whisper)</td><td>In je browser. Het spraakmodel wordt eenmalig gedownload van Hugging Face en de bibliotheek van jsDelivr</td><td>Audio en tekst blijven op je apparaat; het model staat in de browsercache</td></tr>
+    <tr><td>Opnemen (microfoon of online gesprek)</td><td>In je browser</td><td>Alleen in het werkgeheugen van het tabblad, tot je downloadt of het tabblad sluit. Alleen als je "Opname tussentijds op dit apparaat bewaren" aanzet, ook in de browseropslag (IndexedDB) van dat apparaat, om de opname na vastlopen te kunnen herstellen. Die kopie wordt gewist als je de opname verwijdert, een nieuwe opname start, de optie uitzet of op "Wis opgeslagen gegevens" klikt, en anders automatisch na 7 dagen</td></tr>
+    <tr><td>Opname of audiobestand uitschrijven (Whisper)</td><td>In je browser. De bibliotheek komt van deze website zelf; het spraakmodel wordt eenmalig gedownload van Hugging Face</td><td>Audio en tekst blijven op je apparaat; het model staat in de browsercache</td></tr>
     <tr><td>Live transcriberen en inspreken</td><td>Spraakdienst van Google, via Chrome of Edge</td><td>Tekst in je browser; de audioverwerking valt onder de voorwaarden van Google</td></tr>
-    <tr><td>Bestand en documenten inlezen</td><td>In je browser; de pdf-lezer (pdf.js) komt van cdnjs</td><td>Niet opgeslagen</td></tr>
+    <tr><td>Bestand en documenten inlezen</td><td>In je browser, met de pdf-lezer (pdf.js) van deze website zelf</td><td>Niet opgeslagen</td></tr>
     <tr><td>Checklist, verslag, kantoorgegevens</td><td>In je browser</td><td>In het werkgeheugen. Alleen als je "Voortgang op dit apparaat onthouden" aanzet, in de browseropslag (localStorage) van dat apparaat, met een instelbare bewaartermijn (1, 7, 30 of 90 dagen) en een wisknop</td></tr>
     <tr><td>Concept-klantmail, agenda, Teams-chat</td><td>Je eigen Gmail-, Outlook- of Teams-account</td><td>Pas opgeslagen of verstuurd als jij dat in dat programma doet</td></tr>
     <tr><td>Zelfcontrolepakket</td><td>Downloads op je apparaat; Claude.ai (Anthropic) alleen als jij de bestanden daar uploadt</td><td>Volgens je Claude-account en de voorwaarden van Anthropic. Standaard wordt het pakket geanonimiseerd</td></tr>
@@ -71,8 +71,7 @@
   <h2>Externe partijen bij het laden van onderdelen</h2>
   <p>Bij het gebruik van sommige functies laadt je browser onderdelen van een externe server. Die partij ziet daarbij je IP-adres, maar geen klantgegevens:</p>
   <ul>
-    <li><strong>jsDelivr</strong> en <strong>Hugging Face</strong>: bibliotheek en spraakmodel voor lokaal uitschrijven (alleen als je die functie gebruikt);</li>
-    <li><strong>cdnjs (Cloudflare)</strong>: pdf-lezer voor het inlezen van documenten (alleen als je die functie gebruikt);</li>
+    <li><strong>Hugging Face</strong>: spraakmodel voor lokaal uitschrijven (alleen als je die functie gebruikt). Het model is een rekenbestand, geen programmacode; de programmacode zelf komt van deze website;</li>
     <li><strong>Google</strong>: spraakdienst voor live transcriberen en inspreken in Chrome of Edge (alleen als je die functie gebruikt).</li>
   </ul>
 
